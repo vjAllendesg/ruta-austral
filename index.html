@@ -147,6 +147,40 @@ dialog h2 { margin-bottom: .7rem; }
   .map-marker.primary-label:not([aria-pressed="true"]):not(:focus-visible) span { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+#explore {grid-column:1/-1;min-width:0}
+#explore[hidden],#mapa[hidden],#album-view[hidden]{display:none}
+#views {grid-column:1/-1;display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:-.6rem}
+#views a[aria-current],.spot[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+.explorer {display:grid;grid-template-columns:minmax(210px,26%) minmax(0,1fr);gap:1rem}
+#spots {display:flex;flex-direction:column;gap:.42rem;max-height:510px;overflow:auto;padding:.25rem}
+.spot {text-align:left;display:grid;gap:.15rem;background:#f6f8f5;border:1px solid var(--line);border-radius:.65rem;padding:.65rem .85rem;color:var(--pine)}
+.spot small {font-size:.85rem;opacity:.86}
+.spot:hover,.spot:focus-visible {box-shadow:inset 4px 0 #db912e}
+.spot[aria-pressed=true] {box-shadow:inset 5px 0 var(--ochre)}
+.spot[aria-pressed=true] small {color:#ffda93}
+#landscape {position:relative;background:radial-gradient(ellipse at 50% 35%,#31574f,#102c29);color:white;border-radius:.8rem;overflow:hidden}
+#relief {display:block;width:100%;height:clamp(300px,45vw,435px);touch-action:pan-y;cursor:grab}
+#relief:active {cursor:grabbing}
+#landscape h3 {font:normal clamp(1.55rem,3vw,2.35rem) Georgia,serif}
+#landscape header {padding:1rem 1.1rem 0}
+#visit {color:#ffda93;font-weight:600;font-size:.94rem}
+#terrain-status {padding:0 1rem 1rem;font-size:.88rem;color:#e3ebd9}
+#land-tools,.album-heading {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.75rem}
+#land-tools input {width:8rem;accent-color:var(--moss);padding:0}
+.album-heading {justify-content:space-between;border-top:1px solid var(--line);padding-top:1rem}
+#album {display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:.6rem;margin-top:.75rem}
+#album img {display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.5rem}
+#album button {border:none;background:none;padding:0}
+#album-view {max-width:min(940px,96vw);width:auto}
+#album-view img {display:block;max-width:100%;max-height:70vh;margin-block:.6rem}
+#place-desc {margin-block:.6rem}
+@media(max-width:760px){
+  .explorer {grid-template-columns:minmax(0,1fr)}
+  #spots {flex-direction:row;scroll-snap-type:x proximity}
+  .spot {flex:0 0 11rem;scroll-snap-align:start}
+  #views a {padding-inline:.65rem}
+}
 </style>
   <script type="module">const $ = selector => document.querySelector(selector);
 const dateFormat = new Intl.DateTimeFormat('es-CL', {
@@ -185,7 +219,7 @@ function status(selector, message = '', error = false) {
 }
 
 
-const initial = {"revision":0,"document":{"days":[{"id":"base-1","title":"Puerto Montt – Hornopirén","km":96,"activity":"Ferry","notes":"","crossing":"Caleta La Arena → Caleta Puelche","done":true},{"id":"base-2","title":"Hornopirén – Chaitén","km":66,"activity":"Ruta bimodal en barcaza y moto hacia Chaitén.","notes":"","crossing":"Hornopirén → Leptepu · Fiordo Largo → Caleta Gonzalo","done":true},{"id":"base-4","title":"Chaitén – La Junta","km":143,"activity":"","notes":"","crossing":"","done":true},{"id":"base-5","title":"La Junta – Puyuhuapi","km":45,"activity":"Termas del Ventisquero, a orillas del fiordo de Puyuhuapi.","notes":"Primer día en Puyuhuapi.","crossing":"","done":true},{"id":"base-6","title":"Puyuhuapi – Parque Nacional Queulat","km":null,"activity":"Visita al Parque Nacional Queulat.","notes":"Segundo día con base en Puyuhuapi.","crossing":"","done":true},{"id":"actual-6","title":"Puyuhuapi – Coyhaique","km":null,"activity":"","notes":"","crossing":"","done":true},{"id":"actual-7","title":"Coyhaique","km":null,"activity":"Estadía en Coyhaique.","notes":"","crossing":"","done":false},{"id":"actual-8","title":"Coyhaique","km":null,"activity":"Primera tarea de la mañana: que el papá llame al contacto de la barcaza para confirmar cupo del miércoles.","notes":"","crossing":"","done":false},{"id":"actual-9","title":"Coyhaique – Chile Chico","km":null,"activity":"Salir hacia Chile Chico si confirman cupo. Si no hay confirmación, seguir en Coyhaique.","notes":"","crossing":"Puerto Ingeniero Ibáñez → Chile Chico","done":false,"plan":"pending"},{"id":"actual-10","title":"Chile Chico","km":null,"activity":"Nochebuena en Chile Chico si se concreta el cruce.","notes":"","crossing":"","done":false,"plan":"pending"},{"id":"actual-11","title":"Chile Chico","km":null,"activity":"Navidad en Chile Chico si se concreta el cruce.","notes":"","crossing":"","done":false,"plan":"pending"},{"id":"base-11","title":"Coyhaique – Villa Cerro Castillo","km":95,"activity":"Caminata por cerro castillo","notes":"Parte el ripio","crossing":"","done":false,"plan":"option"},{"id":"base-12","title":"Villa Cerro Castillo – Puerto Río Tranquilo","km":null,"activity":"Lago, campos de hielo","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-13","title":"Puerto Río Tranquilo – Capillas de Mármol","km":null,"activity":"Navegación, excursión en bote 45 min, kayak","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-14","title":"Puerto Río Tranquilo","km":null,"activity":"Descanso en caso de que sea martes","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-15","title":"Puerto Río Tranquilo – Chile Chico","km":164,"activity":"","notes":"Quiza ir de rio tranquilo a cochrane, tomar de vuelta via chile chico a ing ibañez","crossing":"","done":false,"plan":"option"},{"id":"base-17","title":"Chile Chico – Cochrane","km":null,"activity":"","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-18","title":"Cochrane – Caleta Tortel","km":126,"activity":"","notes":"SALIR DE COCHRANE CON LITRAJE\nRipio","crossing":"","done":false,"plan":"option"},{"id":"base-19","title":"Caleta Tortel – Cochrane","km":null,"activity":"Vuelta","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-20","title":"Cochrane – Chile Chico","km":178,"activity":"Dia largo de moteo","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-21","title":"Chile Chico – Puerto Ingeniero Ibáñez – Coyhaique","km":150,"activity":"","notes":"","crossing":"Chile Chico → Puerto Ingeniero Ibáñez","done":false,"plan":"option"},{"id":"base-22","title":"","km":null,"activity":"","notes":"","crossing":"","done":false},{"id":"base-23","title":"","km":null,"activity":"","notes":"","crossing":"","done":false}],"requests":[],"inventory":[{"id":"equipaje-2","category":"Ropa","title":"Pantalones","prepared":false,"quantity":"","notes":""},{"id":"equipaje-3","category":"Ropa","title":"Primera capa","prepared":false,"quantity":"","notes":""},{"id":"equipaje-4","category":"Ropa","title":"Poleras","prepared":false,"quantity":"","notes":""},{"id":"equipaje-5","category":"Ropa","title":"Polerones","prepared":false,"quantity":"","notes":""},{"id":"equipaje-6","category":"Ropa","title":"Calzoncillos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-7","category":"Ropa","title":"Calcetines","prepared":false,"quantity":"","notes":""},{"id":"equipaje-8","category":"Ropa","title":"Guantes","prepared":false,"quantity":"","notes":""},{"id":"equipaje-9","category":"Ropa","title":"Lentes","prepared":false,"quantity":"","notes":""},{"id":"equipaje-10","category":"Ropa","title":"Gorros de lana","prepared":false,"quantity":"","notes":""},{"id":"equipaje-11","category":"Ropa","title":"Jockey","prepared":false,"quantity":"","notes":""},{"id":"equipaje-12","category":"Ropa","title":"Botas o zapatillas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-13","category":"Ropa","title":"Toalla","prepared":false,"quantity":"","notes":""},{"id":"equipaje-14","category":"Ropa","title":"Chalas o hawaianas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-15","category":"Ropa","title":"Chaquetas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-16","category":"Elementos de higiene","title":"Shampoo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-17","category":"Elementos de higiene","title":"Pasta dental","prepared":false,"quantity":"","notes":""},{"id":"equipaje-18","category":"Elementos de higiene","title":"Cepillo dental","prepared":false,"quantity":"","notes":""},{"id":"equipaje-19","category":"Elementos de higiene","title":"Jabón","prepared":false,"quantity":"","notes":""},{"id":"equipaje-20","category":"Elementos de higiene","title":"Papel higiénico","prepared":false,"quantity":"","notes":""},{"id":"equipaje-21","category":"Elementos de higiene","title":"Talco o spray","prepared":false,"quantity":"","notes":""},{"id":"equipaje-22","category":"Elementos de higiene","title":"Peineta","prepared":false,"quantity":"","notes":""},{"id":"equipaje-23","category":"Herramientas","title":"Set de herramientas de moto","prepared":false,"quantity":"","notes":""},{"id":"equipaje-24","category":"Herramientas","title":"Alicates","prepared":false,"quantity":"","notes":""},{"id":"equipaje-25","category":"Herramientas","title":"Chicharra y dados","prepared":false,"quantity":"","notes":""},{"id":"equipaje-26","category":"Herramientas","title":"Teléfonos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-27","category":"Herramientas","title":"Cargador","prepared":false,"quantity":"","notes":""},{"id":"equipaje-28","category":"Herramientas","title":"Cámaras de moto","prepared":false,"quantity":"","notes":""},{"id":"equipaje-29","category":"Herramientas","title":"Compresor","prepared":false,"quantity":"","notes":""},{"id":"equipaje-30","category":"Seguridad","title":"Tapones de oídos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-31","category":"Seguridad","title":"Botiquín","prepared":false,"quantity":"","notes":""},{"id":"equipaje-32","category":"Seguridad","title":"Suero","prepared":false,"quantity":"","notes":""},{"id":"equipaje-33","category":"Seguridad","title":"Vendas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-34","category":"Seguridad","title":"Gasa","prepared":false,"quantity":"","notes":""},{"id":"equipaje-35","category":"Seguridad","title":"Panadol","prepared":false,"quantity":"","notes":""},{"id":"equipaje-36","category":"Seguridad","title":"Paracetamol","prepared":false,"quantity":"","notes":""},{"id":"equipaje-37","category":"Seguridad","title":"Ibuprofeno","prepared":false,"quantity":"","notes":""},{"id":"equipaje-38","category":"Seguridad","title":"Domperidona","prepared":false,"quantity":"","notes":""},{"id":"equipaje-39","category":"Seguridad","title":"Viadil","prepared":false,"quantity":"","notes":"Lectura manuscrita por confirmar."},{"id":"equipaje-40","category":"Seguridad","title":"Pastilla de carbón","prepared":false,"quantity":"","notes":""},{"id":"equipaje-41","category":"Seguridad","title":"Remedios personales","prepared":false,"quantity":"","notes":""},{"id":"equipaje-42","category":"Alimentos","title":"Zuko Go","prepared":false,"quantity":"","notes":""},{"id":"equipaje-43","category":"Alimentos","title":"Fideos instantáneos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-44","category":"Alimentos","title":"Aceite","prepared":false,"quantity":"","notes":""},{"id":"equipaje-45","category":"Alimentos","title":"Legumbres","prepared":false,"quantity":"","notes":""},{"id":"equipaje-46","category":"Alimentos","title":"Atún","prepared":false,"quantity":"","notes":""},{"id":"equipaje-47","category":"Alimentos","title":"Leche en polvo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-48","category":"Alimentos","title":"Cajita de leche (opcional)","prepared":false,"quantity":"","notes":""},{"id":"equipaje-49","category":"Alimentos","title":"Avena","prepared":false,"quantity":"","notes":""},{"id":"equipaje-50","category":"Alimentos","title":"Frutos secos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-51","category":"Alimentos","title":"Harina de garbanzo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-52","category":"Alimentos","title":"Sal","prepared":false,"quantity":"","notes":""},{"id":"equipaje-53","category":"Alimentos","title":"Cebolla y ajo en polvo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-54","category":"Alimentos","title":"Orégano","prepared":false,"quantity":"","notes":""},{"id":"equipaje-55","category":"Alimentos","title":"Café","prepared":false,"quantity":"","notes":""},{"id":"equipaje-56","category":"Alimentos","title":"Chocolate","prepared":false,"quantity":"","notes":""},{"id":"equipaje-57","category":"Alimentos","title":"Azúcar o endulzante","prepared":false,"quantity":"","notes":""},{"id":"equipaje-58","category":"Alimentos","title":"Barras de proteína","prepared":false,"quantity":"","notes":""},{"id":"equipaje-59","category":"Alimentos","title":"Bolsas de basura","prepared":false,"quantity":"","notes":""},{"id":"equipaje-60","category":"Alimentos","title":"Fósforos o encendedor","prepared":false,"quantity":"","notes":""},{"id":"equipaje-61","category":"Alimentos","title":"Mermelada","prepared":false,"quantity":"","notes":""},{"id":"equipaje-62","category":"Implementos de cocina","title":"Olla","prepared":false,"quantity":"","notes":""},{"id":"equipaje-63","category":"Implementos de cocina","title":"Sartén","prepared":false,"quantity":"","notes":""},{"id":"equipaje-64","category":"Implementos de cocina","title":"Tetera","prepared":false,"quantity":"","notes":""},{"id":"equipaje-65","category":"Implementos de cocina","title":"Platos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-66","category":"Implementos de cocina","title":"Servicio","prepared":false,"quantity":"","notes":""},{"id":"equipaje-67","category":"Implementos de cocina","title":"Jarritos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-68","category":"Implementos de cocina","title":"Cocinilla","prepared":false,"quantity":"","notes":""},{"id":"equipaje-69","category":"Implementos de cocina","title":"Batidor","prepared":false,"quantity":"","notes":""},{"id":"equipaje-70","category":"Implementos de cocina","title":"Gas para cocinilla","prepared":false,"quantity":"","notes":""},{"id":"equipaje-71","category":"Equipamiento de motociclista","title":"Casco integral o adventure","prepared":false,"quantity":"","notes":""},{"id":"equipaje-72","category":"Equipamiento de motociclista","title":"Chaqueta de moto con protecciones","prepared":false,"quantity":"","notes":""},{"id":"equipaje-73","category":"Equipamiento de motociclista","title":"Pantalón de moto con protecciones","prepared":false,"quantity":"","notes":""},{"id":"equipaje-74","category":"Equipamiento de motociclista","title":"Botas de motociclismo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-75","category":"Equipamiento de motociclista","title":"Traje impermeable","prepared":false,"quantity":"","notes":""},{"id":"equipaje-76","category":"Equipamiento de motociclista","title":"Guantes impermeables de repuesto","prepared":false,"quantity":"","notes":""},{"id":"equipaje-77","category":"Equipamiento de motociclista","title":"Buff o cuello térmico","prepared":false,"quantity":"","notes":""},{"id":"equipaje-78","category":"Equipamiento de motociclista","title":"Pinlock o sistema antivaho","prepared":false,"quantity":"","notes":""},{"id":"equipaje-79","category":"Equipamiento de motociclista","title":"Chaleco reflectante","prepared":false,"quantity":"","notes":""},{"id":"equipaje-80","category":"Herramientas y repuestos","title":"Desmontadores de neumáticos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-81","category":"Herramientas y repuestos","title":"Parches para cámaras","prepared":false,"quantity":"","notes":""},{"id":"equipaje-82","category":"Herramientas y repuestos","title":"Llaves para desmontar ambas ruedas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-83","category":"Herramientas y repuestos","title":"Manómetro de presión","prepared":false,"quantity":"","notes":""},{"id":"equipaje-84","category":"Herramientas y repuestos","title":"Lubricante de cadena","prepared":false,"quantity":"","notes":""},{"id":"equipaje-85","category":"Herramientas y repuestos","title":"Cinta americana","prepared":false,"quantity":"","notes":""},{"id":"equipaje-86","category":"Herramientas y repuestos","title":"Cinta aislante","prepared":false,"quantity":"","notes":""},{"id":"equipaje-87","category":"Herramientas y repuestos","title":"Multiherramienta","prepared":false,"quantity":"","notes":""},{"id":"equipaje-88","category":"Camping","title":"Carpa resistente al viento y la lluvia","prepared":false,"quantity":"","notes":""},{"id":"equipaje-89","category":"Camping","title":"Saco de dormir adecuado a las mínimas nocturnas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-90","category":"Camping","title":"Colchoneta aislante","prepared":false,"quantity":"","notes":""},{"id":"equipaje-91","category":"Camping","title":"Lona para el suelo de la carpa","prepared":false,"quantity":"","notes":""},{"id":"equipaje-92","category":"Camping","title":"Linterna frontal","prepared":false,"quantity":"","notes":""},{"id":"equipaje-93","category":"Camping","title":"Pilas de repuesto","prepared":false,"quantity":"","notes":""},{"id":"equipaje-94","category":"Camping","title":"Bolsas estancas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-95","category":"Camping","title":"Almohada compacta","prepared":false,"quantity":"","notes":""},{"id":"equipaje-96","category":"Seguridad y primeros auxilios","title":"Manta térmica de emergencia","prepared":false,"quantity":"","notes":""},{"id":"equipaje-97","category":"Seguridad y primeros auxilios","title":"Antiséptico","prepared":false,"quantity":"","notes":""},{"id":"equipaje-98","category":"Seguridad y primeros auxilios","title":"Parches curita","prepared":false,"quantity":"","notes":""},{"id":"equipaje-99","category":"Seguridad y primeros auxilios","title":"Apósitos para ampollas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-100","category":"Seguridad y primeros auxilios","title":"Pinzas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-101","category":"Navegación y electrónica","title":"Power bank","prepared":false,"quantity":"","notes":""},{"id":"equipaje-102","category":"Navegación y electrónica","title":"Cargador USB para la moto","prepared":false,"quantity":"","notes":""},{"id":"equipaje-103","category":"Navegación y electrónica","title":"Mapas descargados sin conexión","prepared":false,"quantity":"","notes":""},{"id":"equipaje-104","category":"Navegación y electrónica","title":"Mapa físico","prepared":false,"quantity":"","notes":""},{"id":"equipaje-105","category":"Navegación y electrónica","title":"Intercomunicadores (si viajan en grupo)","prepared":false,"quantity":"","notes":""},{"id":"equipaje-106","category":"Documentación y dinero","title":"Cédula de identidad","prepared":false,"quantity":"","notes":""},{"id":"equipaje-107","category":"Documentación y dinero","title":"Licencia clase C","prepared":false,"quantity":"","notes":""},{"id":"equipaje-108","category":"Documentación y dinero","title":"Permiso de circulación","prepared":false,"quantity":"","notes":""},{"id":"equipaje-109","category":"Documentación y dinero","title":"SOAP","prepared":false,"quantity":"","notes":""},{"id":"equipaje-110","category":"Documentación y dinero","title":"Revisión técnica vigente","prepared":false,"quantity":"","notes":""},{"id":"equipaje-111","category":"Documentación y dinero","title":"Padrón de la motocicleta","prepared":false,"quantity":"","notes":""},{"id":"equipaje-112","category":"Documentación y dinero","title":"Dinero en efectivo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-113","category":"Documentación y dinero","title":"Reservas de barcazas descargadas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-114","category":"Higiene y cuidado personal","title":"Protector solar","prepared":false,"quantity":"","notes":""},{"id":"equipaje-115","category":"Higiene y cuidado personal","title":"Repelente de insectos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-116","category":"Higiene y cuidado personal","title":"Desodorante","prepared":false,"quantity":"","notes":""},{"id":"equipaje-117","category":"Higiene y cuidado personal","title":"Toallitas húmedas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-118","category":"Higiene y cuidado personal","title":"Alcohol gel","prepared":false,"quantity":"","notes":""},{"id":"equipaje-119","category":"Higiene y cuidado personal","title":"Bálsamo labial","prepared":false,"quantity":"","notes":""},{"id":"equipaje-120","category":"Higiene y cuidado personal","title":"Detergente para ropa","prepared":false,"quantity":"","notes":""},{"id":"equipaje-121","category":"Higiene y cuidado personal","title":"Bolsa para ropa mojada","prepared":false,"quantity":"","notes":""},{"id":"equipaje-122","category":"Alimentos y cocina","title":"Botellas de agua","prepared":false,"quantity":"","notes":""},{"id":"equipaje-123","category":"Alimentos y cocina","title":"Cortaplumas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-124","category":"Alimentos y cocina","title":"Esponja para lavar","prepared":false,"quantity":"","notes":""},{"id":"equipaje-125","category":"Alimentos y cocina","title":"Lavalozas biodegradable","prepared":false,"quantity":"","notes":""},{"id":"equipaje-126","category":"Alimentos y cocina","title":"Termo","prepared":false,"quantity":"","notes":""}],"routeVersion":2}};
+const initial = {"revision":0,"document":{"days":[{"id":"base-1","title":"Puerto Montt – Hornopirén","km":96,"activity":"Ferry","notes":"","crossing":"Caleta La Arena → Caleta Puelche","done":true},{"id":"base-2","title":"Hornopirén – Chaitén","km":66,"activity":"Ruta bimodal en barcaza y moto hacia Chaitén.","notes":"","crossing":"Hornopirén → Leptepu · Fiordo Largo → Caleta Gonzalo","done":true},{"id":"base-4","title":"Chaitén – La Junta","km":143,"activity":"","notes":"","crossing":"","done":true},{"id":"base-5","title":"La Junta – Puyuhuapi","km":45,"activity":"Termas del Ventisquero, a orillas del fiordo de Puyuhuapi.","notes":"Primer día en Puyuhuapi.","crossing":"","done":true},{"id":"base-6","title":"Puyuhuapi – Parque Nacional Queulat","km":40,"activity":"Visita al Parque Nacional Queulat.","notes":"Segundo día con base en Puyuhuapi.","crossing":"","done":true},{"id":"actual-6","title":"Puyuhuapi – Coyhaique","km":233,"activity":"","notes":"","crossing":"","done":true},{"id":"actual-7","title":"Coyhaique","km":0,"activity":"Estadía en Coyhaique.","notes":"","crossing":"","done":false},{"id":"actual-8","title":"Coyhaique","km":0,"activity":"Primera tarea de la mañana: que el papá llame al contacto de la barcaza para confirmar cupo del miércoles.","notes":"","crossing":"","done":false},{"id":"actual-9","title":"Coyhaique – Chile Chico","km":116,"activity":"Salir hacia Chile Chico si confirman cupo. Si no hay confirmación, seguir en Coyhaique.","notes":"","crossing":"Puerto Ingeniero Ibáñez → Chile Chico","done":false,"plan":"pending"},{"id":"actual-10","title":"Chile Chico","km":0,"activity":"Nochebuena en Chile Chico si se concreta el cruce.","notes":"","crossing":"","done":false,"plan":"pending"},{"id":"actual-11","title":"Chile Chico","km":0,"activity":"Navidad en Chile Chico si se concreta el cruce.","notes":"","crossing":"","done":false,"plan":"pending"},{"id":"base-11","title":"Coyhaique – Villa Cerro Castillo","km":95,"activity":"Caminata por cerro castillo","notes":"Parte el ripio","crossing":"","done":false,"plan":"option"},{"id":"base-12","title":"Villa Cerro Castillo – Puerto Río Tranquilo","km":120,"activity":"Lago, campos de hielo","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-13","title":"Puerto Río Tranquilo – Capillas de Mármol","km":0,"activity":"Navegación, excursión en bote 45 min, kayak","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-14","title":"Puerto Río Tranquilo","km":0,"activity":"Descanso en caso de que sea martes","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-15","title":"Puerto Río Tranquilo – Chile Chico","km":164,"activity":"","notes":"Quiza ir de rio tranquilo a cochrane, tomar de vuelta via chile chico a ing ibañez","crossing":"","done":false,"plan":"option"},{"id":"base-17","title":"Chile Chico – Cochrane","km":178,"activity":"","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-18","title":"Cochrane – Caleta Tortel","km":126,"activity":"","notes":"SALIR DE COCHRANE CON LITRAJE\nRipio","crossing":"","done":false,"plan":"option"},{"id":"base-19","title":"Caleta Tortel – Cochrane","km":126,"activity":"Vuelta","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-20","title":"Cochrane – Chile Chico","km":178,"activity":"Dia largo de moteo","notes":"","crossing":"","done":false,"plan":"option"},{"id":"base-21","title":"Chile Chico – Puerto Ingeniero Ibáñez – Coyhaique","km":150,"activity":"","notes":"","crossing":"Chile Chico → Puerto Ingeniero Ibáñez","done":false,"plan":"option"},{"id":"base-22","title":"","km":null,"activity":"","notes":"","crossing":"","done":false},{"id":"base-23","title":"","km":null,"activity":"","notes":"","crossing":"","done":false}],"requests":[],"inventory":[{"id":"equipaje-2","category":"Ropa","title":"Pantalones","prepared":false,"quantity":"","notes":""},{"id":"equipaje-3","category":"Ropa","title":"Primera capa","prepared":false,"quantity":"","notes":""},{"id":"equipaje-4","category":"Ropa","title":"Poleras","prepared":false,"quantity":"","notes":""},{"id":"equipaje-5","category":"Ropa","title":"Polerones","prepared":false,"quantity":"","notes":""},{"id":"equipaje-6","category":"Ropa","title":"Calzoncillos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-7","category":"Ropa","title":"Calcetines","prepared":false,"quantity":"","notes":""},{"id":"equipaje-8","category":"Ropa","title":"Guantes","prepared":false,"quantity":"","notes":""},{"id":"equipaje-9","category":"Ropa","title":"Lentes","prepared":false,"quantity":"","notes":""},{"id":"equipaje-10","category":"Ropa","title":"Gorros de lana","prepared":false,"quantity":"","notes":""},{"id":"equipaje-11","category":"Ropa","title":"Jockey","prepared":false,"quantity":"","notes":""},{"id":"equipaje-12","category":"Ropa","title":"Botas o zapatillas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-13","category":"Ropa","title":"Toalla","prepared":false,"quantity":"","notes":""},{"id":"equipaje-14","category":"Ropa","title":"Chalas o hawaianas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-15","category":"Ropa","title":"Chaquetas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-16","category":"Elementos de higiene","title":"Shampoo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-17","category":"Elementos de higiene","title":"Pasta dental","prepared":false,"quantity":"","notes":""},{"id":"equipaje-18","category":"Elementos de higiene","title":"Cepillo dental","prepared":false,"quantity":"","notes":""},{"id":"equipaje-19","category":"Elementos de higiene","title":"Jabón","prepared":false,"quantity":"","notes":""},{"id":"equipaje-20","category":"Elementos de higiene","title":"Papel higiénico","prepared":false,"quantity":"","notes":""},{"id":"equipaje-21","category":"Elementos de higiene","title":"Talco o spray","prepared":false,"quantity":"","notes":""},{"id":"equipaje-22","category":"Elementos de higiene","title":"Peineta","prepared":false,"quantity":"","notes":""},{"id":"equipaje-23","category":"Herramientas","title":"Set de herramientas de moto","prepared":false,"quantity":"","notes":""},{"id":"equipaje-24","category":"Herramientas","title":"Alicates","prepared":false,"quantity":"","notes":""},{"id":"equipaje-25","category":"Herramientas","title":"Chicharra y dados","prepared":false,"quantity":"","notes":""},{"id":"equipaje-26","category":"Herramientas","title":"Teléfonos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-27","category":"Herramientas","title":"Cargador","prepared":false,"quantity":"","notes":""},{"id":"equipaje-28","category":"Herramientas","title":"Cámaras de moto","prepared":false,"quantity":"","notes":""},{"id":"equipaje-29","category":"Herramientas","title":"Compresor","prepared":false,"quantity":"","notes":""},{"id":"equipaje-30","category":"Seguridad","title":"Tapones de oídos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-31","category":"Seguridad","title":"Botiquín","prepared":false,"quantity":"","notes":""},{"id":"equipaje-32","category":"Seguridad","title":"Suero","prepared":false,"quantity":"","notes":""},{"id":"equipaje-33","category":"Seguridad","title":"Vendas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-34","category":"Seguridad","title":"Gasa","prepared":false,"quantity":"","notes":""},{"id":"equipaje-35","category":"Seguridad","title":"Panadol","prepared":false,"quantity":"","notes":""},{"id":"equipaje-36","category":"Seguridad","title":"Paracetamol","prepared":false,"quantity":"","notes":""},{"id":"equipaje-37","category":"Seguridad","title":"Ibuprofeno","prepared":false,"quantity":"","notes":""},{"id":"equipaje-38","category":"Seguridad","title":"Domperidona","prepared":false,"quantity":"","notes":""},{"id":"equipaje-39","category":"Seguridad","title":"Viadil","prepared":false,"quantity":"","notes":"Lectura manuscrita por confirmar."},{"id":"equipaje-40","category":"Seguridad","title":"Pastilla de carbón","prepared":false,"quantity":"","notes":""},{"id":"equipaje-41","category":"Seguridad","title":"Remedios personales","prepared":false,"quantity":"","notes":""},{"id":"equipaje-42","category":"Alimentos","title":"Zuko Go","prepared":false,"quantity":"","notes":""},{"id":"equipaje-43","category":"Alimentos","title":"Fideos instantáneos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-44","category":"Alimentos","title":"Aceite","prepared":false,"quantity":"","notes":""},{"id":"equipaje-45","category":"Alimentos","title":"Legumbres","prepared":false,"quantity":"","notes":""},{"id":"equipaje-46","category":"Alimentos","title":"Atún","prepared":false,"quantity":"","notes":""},{"id":"equipaje-47","category":"Alimentos","title":"Leche en polvo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-48","category":"Alimentos","title":"Cajita de leche (opcional)","prepared":false,"quantity":"","notes":""},{"id":"equipaje-49","category":"Alimentos","title":"Avena","prepared":false,"quantity":"","notes":""},{"id":"equipaje-50","category":"Alimentos","title":"Frutos secos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-51","category":"Alimentos","title":"Harina de garbanzo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-52","category":"Alimentos","title":"Sal","prepared":false,"quantity":"","notes":""},{"id":"equipaje-53","category":"Alimentos","title":"Cebolla y ajo en polvo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-54","category":"Alimentos","title":"Orégano","prepared":false,"quantity":"","notes":""},{"id":"equipaje-55","category":"Alimentos","title":"Café","prepared":false,"quantity":"","notes":""},{"id":"equipaje-56","category":"Alimentos","title":"Chocolate","prepared":false,"quantity":"","notes":""},{"id":"equipaje-57","category":"Alimentos","title":"Azúcar o endulzante","prepared":false,"quantity":"","notes":""},{"id":"equipaje-58","category":"Alimentos","title":"Barras de proteína","prepared":false,"quantity":"","notes":""},{"id":"equipaje-59","category":"Alimentos","title":"Bolsas de basura","prepared":false,"quantity":"","notes":""},{"id":"equipaje-60","category":"Alimentos","title":"Fósforos o encendedor","prepared":false,"quantity":"","notes":""},{"id":"equipaje-61","category":"Alimentos","title":"Mermelada","prepared":false,"quantity":"","notes":""},{"id":"equipaje-62","category":"Implementos de cocina","title":"Olla","prepared":false,"quantity":"","notes":""},{"id":"equipaje-63","category":"Implementos de cocina","title":"Sartén","prepared":false,"quantity":"","notes":""},{"id":"equipaje-64","category":"Implementos de cocina","title":"Tetera","prepared":false,"quantity":"","notes":""},{"id":"equipaje-65","category":"Implementos de cocina","title":"Platos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-66","category":"Implementos de cocina","title":"Servicio","prepared":false,"quantity":"","notes":""},{"id":"equipaje-67","category":"Implementos de cocina","title":"Jarritos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-68","category":"Implementos de cocina","title":"Cocinilla","prepared":false,"quantity":"","notes":""},{"id":"equipaje-69","category":"Implementos de cocina","title":"Batidor","prepared":false,"quantity":"","notes":""},{"id":"equipaje-70","category":"Implementos de cocina","title":"Gas para cocinilla","prepared":false,"quantity":"","notes":""},{"id":"equipaje-71","category":"Equipamiento de motociclista","title":"Casco integral o adventure","prepared":false,"quantity":"","notes":""},{"id":"equipaje-72","category":"Equipamiento de motociclista","title":"Chaqueta de moto con protecciones","prepared":false,"quantity":"","notes":""},{"id":"equipaje-73","category":"Equipamiento de motociclista","title":"Pantalón de moto con protecciones","prepared":false,"quantity":"","notes":""},{"id":"equipaje-74","category":"Equipamiento de motociclista","title":"Botas de motociclismo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-75","category":"Equipamiento de motociclista","title":"Traje impermeable","prepared":false,"quantity":"","notes":""},{"id":"equipaje-76","category":"Equipamiento de motociclista","title":"Guantes impermeables de repuesto","prepared":false,"quantity":"","notes":""},{"id":"equipaje-77","category":"Equipamiento de motociclista","title":"Buff o cuello térmico","prepared":false,"quantity":"","notes":""},{"id":"equipaje-78","category":"Equipamiento de motociclista","title":"Pinlock o sistema antivaho","prepared":false,"quantity":"","notes":""},{"id":"equipaje-79","category":"Equipamiento de motociclista","title":"Chaleco reflectante","prepared":false,"quantity":"","notes":""},{"id":"equipaje-80","category":"Herramientas y repuestos","title":"Desmontadores de neumáticos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-81","category":"Herramientas y repuestos","title":"Parches para cámaras","prepared":false,"quantity":"","notes":""},{"id":"equipaje-82","category":"Herramientas y repuestos","title":"Llaves para desmontar ambas ruedas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-83","category":"Herramientas y repuestos","title":"Manómetro de presión","prepared":false,"quantity":"","notes":""},{"id":"equipaje-84","category":"Herramientas y repuestos","title":"Lubricante de cadena","prepared":false,"quantity":"","notes":""},{"id":"equipaje-85","category":"Herramientas y repuestos","title":"Cinta americana","prepared":false,"quantity":"","notes":""},{"id":"equipaje-86","category":"Herramientas y repuestos","title":"Cinta aislante","prepared":false,"quantity":"","notes":""},{"id":"equipaje-87","category":"Herramientas y repuestos","title":"Multiherramienta","prepared":false,"quantity":"","notes":""},{"id":"equipaje-88","category":"Camping","title":"Carpa resistente al viento y la lluvia","prepared":false,"quantity":"","notes":""},{"id":"equipaje-89","category":"Camping","title":"Saco de dormir adecuado a las mínimas nocturnas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-90","category":"Camping","title":"Colchoneta aislante","prepared":false,"quantity":"","notes":""},{"id":"equipaje-91","category":"Camping","title":"Lona para el suelo de la carpa","prepared":false,"quantity":"","notes":""},{"id":"equipaje-92","category":"Camping","title":"Linterna frontal","prepared":false,"quantity":"","notes":""},{"id":"equipaje-93","category":"Camping","title":"Pilas de repuesto","prepared":false,"quantity":"","notes":""},{"id":"equipaje-94","category":"Camping","title":"Bolsas estancas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-95","category":"Camping","title":"Almohada compacta","prepared":false,"quantity":"","notes":""},{"id":"equipaje-96","category":"Seguridad y primeros auxilios","title":"Manta térmica de emergencia","prepared":false,"quantity":"","notes":""},{"id":"equipaje-97","category":"Seguridad y primeros auxilios","title":"Antiséptico","prepared":false,"quantity":"","notes":""},{"id":"equipaje-98","category":"Seguridad y primeros auxilios","title":"Parches curita","prepared":false,"quantity":"","notes":""},{"id":"equipaje-99","category":"Seguridad y primeros auxilios","title":"Apósitos para ampollas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-100","category":"Seguridad y primeros auxilios","title":"Pinzas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-101","category":"Navegación y electrónica","title":"Power bank","prepared":false,"quantity":"","notes":""},{"id":"equipaje-102","category":"Navegación y electrónica","title":"Cargador USB para la moto","prepared":false,"quantity":"","notes":""},{"id":"equipaje-103","category":"Navegación y electrónica","title":"Mapas descargados sin conexión","prepared":false,"quantity":"","notes":""},{"id":"equipaje-104","category":"Navegación y electrónica","title":"Mapa físico","prepared":false,"quantity":"","notes":""},{"id":"equipaje-105","category":"Navegación y electrónica","title":"Intercomunicadores (si viajan en grupo)","prepared":false,"quantity":"","notes":""},{"id":"equipaje-106","category":"Documentación y dinero","title":"Cédula de identidad","prepared":false,"quantity":"","notes":""},{"id":"equipaje-107","category":"Documentación y dinero","title":"Licencia clase C","prepared":false,"quantity":"","notes":""},{"id":"equipaje-108","category":"Documentación y dinero","title":"Permiso de circulación","prepared":false,"quantity":"","notes":""},{"id":"equipaje-109","category":"Documentación y dinero","title":"SOAP","prepared":false,"quantity":"","notes":""},{"id":"equipaje-110","category":"Documentación y dinero","title":"Revisión técnica vigente","prepared":false,"quantity":"","notes":""},{"id":"equipaje-111","category":"Documentación y dinero","title":"Padrón de la motocicleta","prepared":false,"quantity":"","notes":""},{"id":"equipaje-112","category":"Documentación y dinero","title":"Dinero en efectivo","prepared":false,"quantity":"","notes":""},{"id":"equipaje-113","category":"Documentación y dinero","title":"Reservas de barcazas descargadas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-114","category":"Higiene y cuidado personal","title":"Protector solar","prepared":false,"quantity":"","notes":""},{"id":"equipaje-115","category":"Higiene y cuidado personal","title":"Repelente de insectos","prepared":false,"quantity":"","notes":""},{"id":"equipaje-116","category":"Higiene y cuidado personal","title":"Desodorante","prepared":false,"quantity":"","notes":""},{"id":"equipaje-117","category":"Higiene y cuidado personal","title":"Toallitas húmedas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-118","category":"Higiene y cuidado personal","title":"Alcohol gel","prepared":false,"quantity":"","notes":""},{"id":"equipaje-119","category":"Higiene y cuidado personal","title":"Bálsamo labial","prepared":false,"quantity":"","notes":""},{"id":"equipaje-120","category":"Higiene y cuidado personal","title":"Detergente para ropa","prepared":false,"quantity":"","notes":""},{"id":"equipaje-121","category":"Higiene y cuidado personal","title":"Bolsa para ropa mojada","prepared":false,"quantity":"","notes":""},{"id":"equipaje-122","category":"Alimentos y cocina","title":"Botellas de agua","prepared":false,"quantity":"","notes":""},{"id":"equipaje-123","category":"Alimentos y cocina","title":"Cortaplumas","prepared":false,"quantity":"","notes":""},{"id":"equipaje-124","category":"Alimentos y cocina","title":"Esponja para lavar","prepared":false,"quantity":"","notes":""},{"id":"equipaje-125","category":"Alimentos y cocina","title":"Lavalozas biodegradable","prepared":false,"quantity":"","notes":""},{"id":"equipaje-126","category":"Alimentos y cocina","title":"Termo","prepared":false,"quantity":"","notes":""}],"routeVersion":2}};
 const previousRoute = [{"id":"base-1","title":"Puerto Montt – Hornopirén","km":96,"activity":"Ferry","notes":"","crossing":"Caleta La Arena → Caleta Puelche","done":false},{"id":"base-2","title":"Hornopirén – Chaitén","km":66,"activity":"Tramos entre Ferry y Moto","notes":"","crossing":"Hornopirén → Leptepu · Fiordo Largo → Caleta Gonzalo","done":false},{"id":"base-3","title":"Parque Nacional Pumalín","km":null,"activity":"Lugares mas representativos de carretera austral, Tompkins","notes":"Opción de trekkin y moto dentro del parque","crossing":"","done":false},{"id":"base-4","title":"Chaitén – La Junta","km":143,"activity":"","notes":"Salir temprano, 3 hrs aprox con paradas\nOpción pasar de largo y llegar directo a puyuhuapi","crossing":"","done":false},{"id":"base-5","title":"La Junta – Puyuhuapi","km":45,"activity":"Termas ventisquero","notes":"","crossing":"","done":false},{"id":"base-6","title":"Puyuhuapi – Parque Nacional Queulat","km":0,"activity":"Senderos el Ventisquero","notes":"Noche extra en puyuhuapi, no salimos.","crossing":"","done":false},{"id":"base-7","title":"Puyuhuapi – Villa Amengual – Villa Mañihuales","km":146,"activity":"","notes":"Pernoctar en mañihuales","crossing":"","done":false},{"id":"base-8","title":"Villa Mañihuales","km":0,"activity":"En caso de que sea martes, día de descanso","notes":"","crossing":"","done":false},{"id":"base-9","title":"Villa Mañihuales – Coyhaique","km":80,"activity":"","notes":"En teoría llegar el 23, idea pasar el 24 de diciembre\nCompras, lavar, chamamé,","crossing":"","done":false},{"id":"base-10","title":"Coyhaique","km":0,"activity":"Descanso","notes":"Chamamé","crossing":"","done":false},{"id":"base-11","title":"Coyhaique – Villa Cerro Castillo","km":95,"activity":"Caminata por cerro castillo","notes":"Parte el ripio","crossing":"","done":false},{"id":"base-12","title":"Villa Cerro Castillo – Puerto Río Tranquilo","km":null,"activity":"Lago, campos de hielo","notes":"","crossing":"","done":false},{"id":"base-13","title":"Puerto Río Tranquilo – Capillas de Mármol","km":null,"activity":"Navegación, excursión en bote 45 min, kayak","notes":"","crossing":"","done":false},{"id":"base-14","title":"Puerto Río Tranquilo","km":null,"activity":"Descanso en caso de que sea martes","notes":"","crossing":"","done":false},{"id":"base-15","title":"Puerto Río Tranquilo – Chile Chico","km":164,"activity":"","notes":"Quiza ir de rio tranquilo a cochrane, tomar de vuelta via chile chico a ing ibañez","crossing":"","done":false},{"id":"base-16","title":"Chile Chico","km":0,"activity":"Año nuevo, en teoría","notes":"","crossing":"","done":false},{"id":"base-17","title":"Chile Chico – Cochrane","km":null,"activity":"","notes":"","crossing":"","done":false},{"id":"base-18","title":"Cochrane – Caleta Tortel","km":126,"activity":"","notes":"SALIR DE COCHRANE CON LITRAJE\nRipio","crossing":"","done":false},{"id":"base-19","title":"Caleta Tortel – Cochrane","km":null,"activity":"Vuelta","notes":"","crossing":"","done":false},{"id":"base-20","title":"Cochrane – Chile Chico","km":178,"activity":"Dia largo de moteo","notes":"","crossing":"","done":false},{"id":"base-21","title":"Chile Chico – Puerto Ingeniero Ibáñez – Coyhaique","km":150,"activity":"","notes":"","crossing":"Chile Chico → Puerto Ingeniero Ibáñez","done":false},{"id":"base-22","title":"","km":null,"activity":"","notes":"","crossing":"","done":false},{"id":"base-23","title":"","km":null,"activity":"","notes":"","crossing":"","done":false}];
 const storageKey = 'ruta-austral-itinerario-local-v1';
 async function api(options) {
@@ -200,6 +234,13 @@ async function api(options) {
     saved.document.routeVersion = initial.document.routeVersion;
     saved.revision++;
     localStorage.setItem(storageKey, JSON.stringify(saved));
+  }
+  if (!saved.document.distancesAdded) {
+    for (const day of saved.document.days) {
+      const original = initial.document.days.find(entry => entry.id === day.id);
+      if (day.km === null && original?.title === day.title) day.km = original.km;
+    }
+    saved.document.distancesAdded = true;
   }
   if (!options) return saved;
   const next = JSON.parse(options.body);
@@ -258,6 +299,7 @@ async function save(next, errorTarget, trigger) {
 
 function render() {
   renderDays();
+  document.dispatchEvent(new CustomEvent("route-updated", {detail: itinerary.document.days.map((day,index) => ({...day, date:tripDate(index,day)}))}));
   renderInventory();
   const ferries = $('#ferry-list');
   const history = $('#history');
@@ -405,7 +447,12 @@ function renderDays() {
     edit.setAttribute('aria-label', 'Editar ' + label.toLowerCase());
     heading.append(element('h3', titleOf(day)), edit);
     const tags = element('div', '', 'tags');
-    if (day.km !== null) tags.append(element('span', day.km + ' km', 'tag'));
+    if (day.km !== null) {
+      const info = { 'base-6': ' · ida y vuelta', 'actual-9': ' · hasta Puerto Ibáñez', 'base-13': ' · excursión en bote' };
+      const base = initial.document.days.find(entry => entry.id === day.id);
+      const suffix = base?.title === day.title ? info[day.id] || '' : '';
+      tags.append(element('span', day.km + ' km' + suffix, 'tag'));
+    }
     if (day.crossing) tags.append(element('span', 'Ferry', 'tag ferry'));
     if (!day.title) tags.append(element('span', 'Abierto', 'tag open'));
     if (day.done) tags.append(element('span', 'Completada', 'tag'));
@@ -559,7 +606,7 @@ $('#edit-form').addEventListener('submit', async event => {
   move(next.days, index, Number(fields.position.value));
   if (await save(next, '#editor-error', event.submitter)) $('#editor').close();
 });
-load();
+document.addEventListener("DOMContentLoaded", load);
 </script>
   <script type="module">const byId = id => document.getElementById(id);
 const stops = [
@@ -900,6 +947,324 @@ new IntersectionObserver(entries => {
 }, { rootMargin: '100px' }).observe(map);
 selectStop(selected);
 fit();
+
+// Each visit follows its itinerary entry even when the day is moved.
+const visits = {
+  'base-1': 'montt arena puelche hornopiren',
+  'base-2': 'hornopiren leptepu fiordo gonzalo pumalin chaiten',
+  'base-4': 'chaiten junta', 'base-5': 'junta puyuhuapi',
+  'base-6': 'puyuhuapi queulat', 'actual-6': 'puyuhuapi amengual manihuales coyhaique',
+  'actual-7': 'coyhaique', 'actual-8': 'coyhaique', 'actual-9': 'coyhaique ibanez chico',
+  'actual-10': 'chico', 'actual-11': 'chico', 'base-11': 'coyhaique castillo',
+  'base-12': 'castillo tranquilo', 'base-13': 'tranquilo marmol', 'base-14': 'tranquilo',
+  'base-15': 'tranquilo chico', 'base-17': 'chico cochrane', 'base-18': 'cochrane tortel',
+  'base-19': 'tortel cochrane', 'base-20': 'cochrane chico', 'base-21': 'chico ibanez coyhaique'
+};
+let routeDays = [];
+let place = selected;
+let terrain;
+let angle = -25;
+let magnification = 1;
+let terrainRequest;
+const relief = byId('relief');
+const scene = relief.getContext('2d');
+const spots = byId('spots');
+const explore = byId('explore');
+function visitLabels(stop, detailed) {
+  return routeDays.flatMap((day, index) => {
+    if (!visits[day.id]?.split(' ').includes(stop.id)) return [];
+    let label = 'Día ' + (index + 1);
+    if (detailed) {
+      label += ' · ' + day.date;
+      if (!day.done && day.plan) label += day.plan === 'pending' ? ' (por confirmar)' : ' (tentativo)';
+    }
+    return [label];
+  }).join('  /  ');
+}
+function showVisit() {
+  byId('visit').textContent = visitLabels(place, true);
+  byId('place-name').textContent = place.name;
+  byId('place-desc').textContent = place.description;
+  byId('place-link').href = byId('stop-external').href;
+  byId('album-title').textContent = 'Fotos de ' + place.name;
+  for (const item of spots.children) {
+    item.setAttribute('aria-pressed', String(item.dataset.stop === place.id));
+  }
+}
+document.addEventListener('route-updated', event => {
+  routeDays = event.detail;
+  spots.replaceChildren();
+  const order = new Set(routeDays.flatMap(day => visits[day.id]?.split(' ') || []));
+  for (const id of order) {
+    const stop = stopById.get(id);
+    const item = document.createElement('button');
+    item.className = 'spot';
+    item.dataset.stop = id;
+    const name = document.createElement('strong');
+    name.textContent = stop.name;
+    const days = document.createElement('small');
+    days.textContent = visitLabels(stop, false);
+    item.append(name, days);
+    item.onclick = () => openPlace(stop);
+    spots.append(item);
+  }
+  showVisit();
+});
+function openPlace(stop) {
+  place = stop;
+  selectStop(stop);
+  showVisit();
+  resetView();
+  loadTerrain(stop);
+  showPhotos(stop);
+}
+function changeView() {
+  const active = location.hash === '#explore';
+  explore.hidden = !active;
+  byId('mapa').hidden = active;
+  for (const link of document.querySelectorAll('#views a')) {
+    if (link.hash === (active ? '#explore' : '#mapa')) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  if (active) {
+    openPlace(selected);
+    const activeItem = spots.querySelector('[aria-pressed=true]');
+    if (activeItem) {
+      spots.scrollLeft = activeItem.offsetLeft - spots.offsetLeft;
+      spots.scrollTop = activeItem.offsetTop - spots.offsetTop;
+    }
+  }
+  if (active || location.hash === '#mapa') byId('views').scrollIntoView();
+}
+window.addEventListener('hashchange', changeView);
+window.addEventListener('DOMContentLoaded', changeView);
+
+// Sample a square of elevation data centered on the exact Mercator coordinates.
+const gridSize = 64;
+async function sampleTerrain(stop, level, signal) {
+  const [px, py] = projected.get(stop.id);
+  const scale = 256 * 2 ** level;
+  const startX = Math.round(px * scale) - 96;
+  const startY = Math.round(py * scale) - 96;
+  const raster = document.createElement('canvas');
+  raster.width = raster.height = 193;
+  const ctx = raster.getContext('2d');
+  async function loadTile(x,y) {
+    const url = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + level + '/' + x + '/' + y + '.png';
+    const response = await fetch(url, {signal});
+    if (!response.ok) throw Error('Terrain unavailable');
+    const image = await createImageBitmap(await response.blob(), {colorSpaceConversion:'none'});
+    ctx.drawImage(image, x*256 - startX, y*256 - startY);
+    image.close();
+  }
+  const requests = [];
+  for (let x = Math.floor(startX/256); x <= Math.floor((startX+192)/256); x++) {
+    for (let y = Math.floor(startY/256); y <= Math.floor((startY+192)/256); y++) {
+      requests.push(loadTile(x,y));
+    }
+  }
+  await Promise.all(requests);
+  const data = ctx.getImageData(0,0,193,193).data;
+  const heights = [];
+  for (let y=0; y<=gridSize; y++) {
+    for (let x=0; x<=gridSize; x++) {
+      const offset = 4 * (y*3*193+x*3);
+      heights.push(Math.max(0, data[offset]*256 + data[offset+1] + data[offset+2]/256 - 32768));
+    }
+  }
+  const extent = 40075017 * Math.cos(stop.lat*Math.PI/180) * 192 / scale;
+  return {heights, extent};
+}
+async function loadTerrain(stop) {
+  terrainRequest?.abort();
+  const request = new AbortController();
+  terrainRequest = request;
+  terrain = null;
+  scene.clearRect(0,0,relief.width,relief.height);
+  const status = byId('terrain-status');
+  status.textContent = 'Cargando relieve…';
+  const timer = setTimeout(() => request.abort(), 16000);
+  try {
+    const result = await sampleTerrain(stop,10,request.signal);
+    if (request !== terrainRequest) return;
+    terrain = result;
+    status.textContent = 'Área de ' + Math.round(terrain.extent/1000) + ' km por lado · Arrastra para girar';
+    paint();
+  } catch {
+    if (request === terrainRequest) status.textContent = 'No se pudo cargar el relieve. Con conexión, vuelve a tocar el lugar para reintentar.';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function paint() {
+  if (!terrain || !relief.clientWidth) return;
+  const ratio = Math.min(2, devicePixelRatio);
+  const width = relief.clientWidth, height = relief.clientHeight;
+  relief.width = Math.round(width*ratio);
+  relief.height = Math.round(height*ratio);
+  scene.scale(ratio,ratio);
+  const radians = angle * Math.PI / 180;
+  const cosine = Math.cos(radians), sine = Math.sin(radians);
+  const span = Math.min(width*.67,height*1.17)*magnification;
+  const points = terrain.heights.map((elevation,index) => {
+    const x = index % 65 / gridSize - .5;
+    const y = Math.floor(index/65) / gridSize - .5;
+    const depth = x*sine + y*cosine;
+    return {x:width/2 + span*(x*cosine-y*sine),
+      y:height*.59 + span*(depth*.53 - elevation*2.3/terrain.extent), depth, elevation};
+  });
+  const cells = [];
+  for (let y=0;y<gridSize;y++) {
+    for (let x=0;x<gridSize;x++) {
+      const i = y*65+x;
+      cells.push([points[i],points[i+1],points[i+66],points[i+65]]);
+    }
+  }
+  cells.sort((a,b) => a[0].depth-b[0].depth);
+  for (const corners of cells) {
+    const [a,b,c,d] = corners;
+    const z = (a.elevation+b.elevation+c.elevation+d.elevation)/4;
+    const shade = Math.max(-17,Math.min(17,(c.elevation-a.elevation)*.09));
+    const hue = z < 1 ? 190 : z < 700 ? 154 : z < 1300 ? 89 : 199;
+    const light = z < 1 ? 46 : Math.min(96,32+z*.032+shade);
+    const saturation = z < 1 ? 55 : z < 700 ? 29 : 16;
+    scene.fillStyle = scene.strokeStyle = 'hsl('+hue+','+saturation+'%,'+light+'%)';
+    scene.beginPath();
+    scene.moveTo(a.x,a.y);
+    for (const vertex of [b,c,d]) scene.lineTo(vertex.x,vertex.y);
+    scene.closePath();
+    scene.lineWidth = .65;
+    scene.fill();
+    scene.stroke();
+  }
+  const pin = points[32*65+32];
+  scene.strokeStyle = '#fff6ce';
+  scene.lineWidth = 2;
+  scene.beginPath();
+  scene.moveTo(pin.x,pin.y);
+  scene.lineTo(pin.x,pin.y-32);
+  scene.stroke();
+  scene.fillStyle = '#ffb933';
+  scene.shadowColor = '#ffb933';
+  scene.shadowBlur = 16;
+  scene.beginPath();
+  scene.arc(pin.x,pin.y-33,7,0,Math.PI*2);
+  scene.fill();
+  scene.stroke();
+}
+function resetView() {
+  angle = -25;
+  magnification = 1;
+  byId('rotation').value = angle;
+}
+byId('reset-view').onclick = () => { resetView(); paint(); };
+byId('near').onclick = () => { magnification = Math.min(3,magnification*1.25); paint(); };
+byId('far').onclick = () => { magnification = Math.max(.65,magnification/1.25); paint(); };
+byId('rotation').oninput = event => { angle = Number(event.target.value); paint(); };
+let dragOrigin;
+relief.onpointerdown = event => {
+  relief.setPointerCapture(event.pointerId);
+  dragOrigin = event.clientX-angle;
+};
+relief.onpointermove = event => {
+  if (!relief.hasPointerCapture(event.pointerId)) return;
+  angle = ((event.clientX-dragOrigin+900)%360)-180;
+  byId('rotation').value = angle;
+  paint();
+};
+new ResizeObserver(paint).observe(relief);
+
+
+// Public photos use relative paths, grouped by the same stable stop IDs.
+const publishedPhotos = {};
+let database;
+function openAlbum() {
+  if (!database) {
+    database = new Promise((resolve,reject) => {
+      const request = indexedDB.open('ruta-austral-photos',1);
+      request.onupgradeneeded = () => {
+        const records = request.result.createObjectStore('photos',{autoIncrement:true});
+        records.createIndex('stop','stop');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    }).catch(error => { database = undefined; throw error; });
+  }
+  return database;
+}
+const gallery = byId('album');
+const viewer = byId('album-view');
+const photoStatus = byId('photo-status');
+let photoGeneration = 0;
+const photoUrls = [];
+function addThumbnail(url,stop) {
+  const item = document.createElement('button');
+  const thumbnail = new Image();
+  thumbnail.src = url;
+  thumbnail.alt = 'Foto de ' + stop.name;
+  thumbnail.loading = 'lazy';
+  item.append(thumbnail);
+  item.onclick = () => {
+    byId('photo-title').textContent = stop.name + ' · ' + visitLabels(stop,false);
+    viewer.querySelector('img').src = url;
+    viewer.showModal();
+  };
+  gallery.append(item);
+}
+async function showPhotos(stop) {
+  const generation = ++photoGeneration;
+  photoStatus.textContent = '';
+  gallery.replaceChildren();
+  for (const url of photoUrls.splice(0)) URL.revokeObjectURL(url);
+  for (const url of publishedPhotos[stop.id] || []) addThumbnail(url,stop);
+  try {
+    const db = await openAlbum();
+    const records = await new Promise((resolve,reject) => {
+      const query = db.transaction('photos').objectStore('photos').index('stop').getAll(stop.id);
+      query.onsuccess = () => resolve(query.result);
+      query.onerror = () => reject(query.error);
+    });
+    if (generation !== photoGeneration) return;
+    for (const record of records) {
+      const url = URL.createObjectURL(record.image);
+      photoUrls.push(url);
+      addThumbnail(url,stop);
+    }
+    if (!gallery.children.length) photoStatus.textContent = 'Aún no hay fotos de este lugar.';
+  } catch {
+    if (generation === photoGeneration) photoStatus.textContent = 'El navegador bloqueó el acceso al álbum local.';
+  }
+}
+const files = byId('photo-files');
+byId('add-photo').onclick = () => files.click();
+files.onchange = async () => {
+  const stop = place;
+  const images = Array.from(files.files);
+  files.value = '';
+  if (!images.length) return;
+  byId('add-photo').disabled = true;
+  photoStatus.textContent = 'Guardando fotos…';
+  try {
+    for (const file of images) {
+      if (!file.type.startsWith('image/')) throw Error();
+      const bitmap = await createImageBitmap(file);
+      bitmap.close();
+    }
+    const db = await openAlbum();
+    await new Promise((resolve,reject) => {
+      const transaction = db.transaction('photos','readwrite');
+      transaction.oncomplete = resolve;
+      transaction.onabort = () => reject(transaction.error);
+      for (const image of images) transaction.objectStore('photos').add({stop:stop.id,image});
+    });
+    if (place === stop) await showPhotos(stop);
+  } catch {
+    photoStatus.textContent = 'No se pudieron guardar las fotos de ' + stop.name + '. Revisa el formato y el espacio disponible.';
+  } finally {
+    byId('add-photo').disabled = false;
+  }
+};
+
 </script>
 </head>
 <body>
@@ -910,6 +1275,7 @@ fit();
       <p>Puerto Montt · Carretera Austral · Coyhaique</p>
       <div class="hero-links">
         <a class="button primary" href="#cambios">Pedir un cambio</a>
+        <a class="button glass" href="#explore">Lugares 3D y fotos</a>
         <a class="button glass" href="#mapa">Mapa y pronóstico</a>
         <a class="button glass" href="#inventario">Inventario</a>
         <a class="button glass" href="#ferries">Ver ferries</a>
@@ -917,6 +1283,34 @@ fit();
     </div>
   </header>
   <main id="principal" class="wrap layout">
+    <nav id="views" aria-label="Vista del viaje">
+      <a class="quiet" href="#mapa">Mapa y pronóstico</a>
+      <a class="quiet" href="#explore">Lugares 3D y fotos</a>
+    </nav>
+    <section id="explore" class="panel" hidden aria-label="Lugares 3D y fotos">
+      <div class="explorer">
+        <div id="spots" aria-label="Lugares del viaje"></div>
+        <div>
+          <div id="landscape">
+            <header aria-live="polite"><h3 id="place-name"></h3><p id="visit"></p></header>
+            <canvas id="relief" aria-label="Relieve tridimensional del lugar seleccionado"></canvas>
+            <p id="terrain-status" role="status"></p>
+          </div>
+          <div id="land-tools">
+            <label>Girar <input id="rotation" type="range" min="-180" max="180" value="-25"></label>
+            <button class="quiet" id="near">Acercar</button><button class="quiet" id="far">Alejar</button>
+            <button class="quiet" id="reset-view">Restablecer</button>
+          </div>
+          <p id="place-desc"></p>
+          <p class="muted small">Altura exagerada para mostrar el relieve · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles / AWS</a> · <a id="place-link" target="_blank" rel="noopener">Abrir mapa</a></p>
+        </div>
+      </div>
+      <div class="album-heading"><h3 id="album-title"></h3><button class="button accent" id="add-photo">Añadir fotos</button></div>
+      <input type="file" accept="image/*" multiple hidden id="photo-files">
+      <p class="small muted">Las fotos que añadas aquí se guardan en este navegador.</p>
+      <p id="photo-status" role="status"></p><div id="album"></div>
+      <dialog id="album-view"><h3 id="photo-title"></h3><img alt=""><form method="dialog"><button class="quiet">Cerrar</button></form></dialog>
+    </section>
     <section id="mapa" class="panel route-map-section" aria-labelledby="map-title">
       <div class="section-head">
         <div><h2 id="map-title">Mapa y pronóstico</h2><p class="muted">Selecciona un hito para ver la parada y su pronóstico.</p></div>
@@ -964,6 +1358,7 @@ fit();
         <div><h2 id="route-title">Itinerario</h2><p id="stats">Cargando jornadas…</p><p class="small muted">Los cambios y el inventario se guardan en este navegador. Cada dispositivo tiene su propia copia.</p></div>
         <button id="reload" class="quiet" type="button">Actualizar</button>
       </div>
+      <p class="small muted">Distancias aproximadas por carretera. Los días de estadía y las excursiones en bote cuentan como 0 km en moto.</p>
       <label class="search-label" for="search">Buscar en el itinerario</label>
       <input type="search" id="search" placeholder="Lugar, actividad o día" autocomplete="off">
       <p id="sync" class="status" role="status" aria-live="polite"></p>
